@@ -1,5 +1,6 @@
 import type { Topic } from '../core/facts.ts';
-import { glide, lengthShare, on, pointAt, type Position } from '../core/spiral.ts';
+import { blend, blendPath, helixAt, lead, PLANETS, sunAt } from '../core/journey.ts';
+import { glide, lengthShare, on, type Position } from '../core/spiral.ts';
 
 /**
  * The page is finished HTML before this runs. This adds the filter, the side line, and motion.
@@ -62,12 +63,111 @@ let place: Position = on(0);
 let target = 0;
 let frame = 0;
 
+const orbit = find('.orbit', SVGPathElement);
+const flatLine = orbit.getAttribute('d') ?? '';
+const space = find('.space', SVGGElement);
+const sunBox = find('#sun', HTMLInputElement);
+const sunLabel = find('.sun-label', SVGTextElement);
+const earthLabel = find('.earth text', SVGTextElement);
+const marks = [...spiral.querySelectorAll('.mark, .mark-star')];
+const since2000 = Number(spiral.dataset.from);
+/** 0 with the Sun still, 1 with it moving, and between the two while the spiral pulls out. */
+let move = 0;
+
+const at = ({ x, y }: { x: number; y: number }): string =>
+  `translate(${x.toFixed(2)} ${y.toFixed(2)})`;
+
 function draw(): void {
-  const { x, y } = pointAt(place, total);
-  earth.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
-  const share = lengthShare(place.reach, total);
-  trail.style.strokeDasharray = `${share.toFixed(5)} 2`;
+  earth.setAttribute('transform', at(blend(place, total, move)));
+  if (move === 0) {
+    trail.style.strokeDasharray = `${lengthShare(place.reach, total).toFixed(5)} 2`;
+    return;
+  }
+  trail.style.strokeDasharray = 'none';
+  trail.setAttribute('d', blendPath(place.reach, total, move));
+  if (move < 1) return;
+  const sun = sunAt(place.reach, total);
+  space.querySelector('.sun')?.setAttribute('transform', at(sun));
+  // Each name goes on the side away from the other, so they never collide.
+  const side = helixAt(place, total).x < sun.x ? -1 : 1;
+  for (const [label, way] of [
+    [sunLabel, -side],
+    [earthLabel, side],
+  ] as const) {
+    label.setAttribute('x', String(way * 13));
+    label.setAttribute('text-anchor', way < 0 ? 'end' : 'start');
+  }
+  sunLabel.setAttribute('transform', at(sun));
+  for (const planet of PLANETS) {
+    const own = (kind: string): Element | null =>
+      space.querySelector(`.${kind}[data-planet=${planet.name}]`);
+    // Placed for the date you are heading to, so a long jump does not whirl Mercury around.
+    const lap = place.lap + lead(planet, since2000 + target);
+    own('planet')?.setAttribute('transform', at(helixAt({ ...place, lap }, total, planet.au)));
+    const ring = Array.from({ length: 49 }, (_, i) => {
+      const { x, y } = helixAt({ ...place, lap: i / 48 }, total, planet.au);
+      return `${x.toFixed(1)} ${y.toFixed(1)}`;
+    });
+    own('ring')?.setAttribute('d', `M${ring.join('L')}Z`);
+  }
 }
+
+/** Everything that only changes when the spiral changes shape. */
+function drawShape(): void {
+  const still = move === 0;
+  orbit.setAttribute('d', still ? flatLine : blendPath(total, total, move));
+  if (still) trail.setAttribute('d', flatLine);
+  marks.forEach((mark, i) => {
+    mark.setAttribute('transform', at(blend(on(Number(rows[i]?.dataset.lived)), total, move)));
+  });
+  space.toggleAttribute('display', false);
+  if (move < 1) space.setAttribute('display', 'none');
+  if (move < 1) earthLabel.setAttribute('display', 'none');
+  else earthLabel.removeAttribute('display');
+  draw();
+}
+
+let shapeFrame = 0;
+function setSun(on: boolean): void {
+  const goal = on ? 1 : 0;
+  // Every row grows by a line. Hold the row being read where it is on screen.
+  const before = current?.getBoundingClientRect().top ?? 0;
+  list.classList.toggle('with-sun', on);
+  spiral.parentElement?.classList.toggle('sun-moves', on);
+  find('#sun-note', HTMLElement).hidden = !on;
+  find('#still-note', HTMLElement).hidden = on;
+  if (current && before > 0 && before < innerHeight && current !== rows[0]) {
+    scrollBy({ top: current.getBoundingClientRect().top - before, behavior: 'instant' });
+  }
+  cancelAnimationFrame(shapeFrame);
+  if (!moving) {
+    move = goal;
+    drawShape();
+    return;
+  }
+  const from = move;
+  const began = performance.now();
+  const step = (time: number): void => {
+    // Switching Motion off part way through finishes at once.
+    const p = moving ? Math.min(1, Math.max(0, (time - began) / 1500)) : 1;
+    const eased = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+    move = p === 1 ? goal : from + (goal - from) * eased;
+    drawShape();
+    if (p < 1) shapeFrame = requestAnimationFrame(step);
+  };
+  shapeFrame = requestAnimationFrame(step);
+}
+
+{
+  const from = sunAt(0, total);
+  const to = sunAt(total, total);
+  space
+    .querySelector('.axis')
+    ?.setAttribute('d', `M${String(from.x)} ${String(from.y)}L${String(to.x)} ${String(to.y)}`);
+}
+sunBox.addEventListener('change', () => {
+  setSun(sunBox.checked);
+});
 
 function finishGlide(): void {
   cancelAnimationFrame(frame);
@@ -294,6 +394,8 @@ const arrivals = new IntersectionObserver(
 
 form.reset(); // Browsers can restore old choices on reload. Start from what the page shows.
 form.hidden = false;
+sunBox.checked = false;
+find('.sun-switch', HTMLElement).hidden = false;
 facts.hidden = false;
 root.classList.add('has-facts');
 for (const input of facts.querySelectorAll('input')) input.checked = input.defaultChecked;

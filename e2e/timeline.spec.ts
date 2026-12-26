@@ -13,6 +13,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await page.goto('/');
     await page.getByLabel('Voyager 1’s distance').check();
+    await page.getByLabel('Let the Sun move').check();
+    await page.getByText('How true is this?').click();
     await openFacts(page);
     await page.getByText('About these numbers').click();
     const { violations } = await new AxeBuilder({ page })
@@ -138,6 +140,52 @@ test('the bold trail covers only the years lived so far', async ({ page }) => {
   await expect.poll(bold).toBeGreaterThan(0.1);
   await page.waitForTimeout(800);
   expect(await bold()).toBeLessThan(0.9);
+});
+
+test('letting the Sun move draws the corkscrew, and switching back restores the spiral', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const line = page.locator('.orbit');
+  const flat = await line.getAttribute('d');
+  const stars = () =>
+    page.locator('.mark-star').evaluateAll((all) => all.map((el) => el.getAttribute('transform')));
+  const flatStars = await stars();
+  await page.getByLabel('Let the Sun move').check();
+  // Motion is off, so it is finished straight away.
+  expect(await line.getAttribute('d')).not.toBe(flat);
+  await expect(page.locator('.sun')).toBeVisible();
+  await expect(page.locator('#sun-note')).toContainText('squashed about 400 times');
+  await expect(page.locator('.row').last()).toContainText('about 260 billion miles');
+  await page.getByLabel('Let the Sun move').uncheck();
+  expect(await line.getAttribute('d')).toBe(flat);
+  expect(
+    (await stars()).map((star) => star?.match(/[\d.]+/g)?.map((n) => Number(n).toFixed(1))),
+  ).toEqual(flatStars.map((star) => star?.match(/[\d.]+/g)?.map((n) => Number(n).toFixed(1))));
+  await expect(page.locator('.sun')).toBeHidden();
+});
+
+test('letting the Sun move keeps your place in the list', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 820 });
+  await page.goto('/');
+  const row = page.locator('.row', { hasText: 'Nasdaq peaks' });
+  await row.evaluate((el) => {
+    el.scrollIntoView({ block: 'center' });
+  });
+  await expect.poll(() => page.locator('.row.here').count()).toBe(1);
+  const reading = await page.locator('.row.here .what').textContent();
+  await page.getByLabel('Let the Sun move').check();
+  await page.waitForTimeout(300);
+  await expect(page.locator('.row.here .what')).toHaveText(reading ?? '');
+});
+
+test('switching Motion off finishes the corkscrew at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByLabel('Let the Sun move').check();
+  await page.getByLabel('Motion', { exact: true }).uncheck();
+  await expect(page.locator('.sun')).toBeVisible({ timeout: 300 });
 });
 
 test('reduced motion means nothing moves on its own', async ({ page }) => {
