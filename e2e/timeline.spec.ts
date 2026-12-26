@@ -48,15 +48,30 @@ test('the facts panel closes and opens from the keyboard', async ({ page }) => {
   await expect(toggle).not.toHaveAttribute('aria-expanded', before ?? '');
 });
 
+test('the age bar never covers the facts button', async ({ page }) => {
+  // At 664px tall, an iPhone 14 in Safari, the two bars land on the same spot before scrolling.
+  for (const height of [600, 640, 664, 700, 760]) {
+    await page.setViewportSize({ width: 390, height });
+    await page.goto('/');
+    const tapped = await page.locator('#facts-toggle').evaluate((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+    expect(tapped, `${String(height)}px tall`).toBe(true);
+  }
+});
+
 test('keyboard focus is never hidden behind the facts panel', async ({ page }) => {
   await page.goto('/');
   const target = page.locator('.source a').nth(12);
   await target.focus();
-  const clear = await target.evaluate((el) => {
-    const { left, bottom } = el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(left + 4, bottom - 6));
-  });
-  expect(clear).toBe(true);
+  const clear = () =>
+    target.evaluate((el) => {
+      const { left, bottom } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(left + 4, bottom - 6));
+    });
+  // WebKit scrolls to a focused link a moment later, and the row may still be sliding in.
+  await expect.poll(clear).toBe(true);
 });
 
 test('source links are real links with distinct names', async ({ page }) => {

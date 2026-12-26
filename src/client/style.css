@@ -54,7 +54,7 @@ fieldset {
 }
 .skip {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   left: 1rem;
   top: -5rem;
   padding: 0.75rem 1rem;
@@ -328,7 +328,8 @@ legend {
 /* The facts panel. On a phone it is a sheet along the bottom; on a wide screen it sits in the sky. */
 .facts {
   position: fixed;
-  z-index: 2;
+  /* Above .nowbar: on a short phone the two meet at the bottom before any scrolling. */
+  z-index: 3;
   inset: auto 0 0;
   max-height: 75vh;
   overflow-y: auto;
