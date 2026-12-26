@@ -1,0 +1,21 @@
+# All US hospitals, American Hospital Association yearly survey, for the years we could source.
+# 1968: Duke, Law and Contemporary Problems. 1970: Social Security Bulletin, July 1972.
+# 1975-2015: CDC, Health, United States, and Census, Statistical Abstract. 2017 on: AHA Fast Facts.
+# The AHA changed what it counts in 2017. Do not compare across that year.
+year,value
+1968,7137
+1970,7123
+1975,7156
+1980,6965
+1990,6649
+1995,6291
+2000,5810
+2005,5756
+2010,5754
+2013,5686
+2014,5627
+2015,5564
+2017,6210
+2019,6090
+2023,6093
+2024,6100
