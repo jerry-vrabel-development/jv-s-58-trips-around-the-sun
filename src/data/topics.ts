@@ -1,5 +1,16 @@
 import type { Change, Fact, Measure, Topic } from '../core/facts.ts';
 import { latest, money, priceOn, whole, type Series, type Steps } from '../core/figures.ts';
+import {
+  EARTH_KM_PER_SECOND,
+  GLOW_KM_PER_SECOND,
+  LIGHT_KM_PER_SECOND,
+  milesAt,
+  secondsYounger,
+  SPIN_KM_PER_SECOND,
+  SUN_KM_PER_SECOND,
+  writeLarge,
+  writeSpan,
+} from '../core/journey.ts';
 import type { Life } from '../core/timeline.ts';
 
 export interface FigureData {
@@ -58,6 +69,13 @@ export function buildTopics(data: FigureData, life: Life): Topic[] {
   const dollars = (value: number): string => `$${whole(value)}`;
   const recount = (text: string, year: number): string =>
     year >= HOSPITAL_COUNT_CHANGED ? `${text}*` : text;
+  /** Worked out for the birthday in each year, so the first year is zero. */
+  const byBirthday = (label: string, write: (age: number) => string): Measure => ({
+    label,
+    values: years.map((year) => ({ text: write(year - firstYear) })),
+  });
+  const miles = (label: string, kmPerSecond: number): Measure =>
+    byBirthday(`${label}, miles`, (age) => writeLarge(milesAt(kmPerSecond, age)));
   const today = `in ${String(base.year)} dollars`;
 
   return [
@@ -172,6 +190,39 @@ export function buildTopics(data: FigureData, life: Life): Topic[] {
         {
           name: 'price index, via the Minneapolis Fed',
           url: 'https://www.minneapolisfed.org/community/financial-and-economic-education/cpi-calculator-information/consumer-price-index-and-inflation-rates-1913',
+        },
+      ],
+    },
+    {
+      id: 'distance',
+      label: 'Distance',
+      firstYear,
+      fromZero: true,
+      measures: [
+        miles('Around Earth’s axis', SPIN_KM_PER_SECOND),
+        miles('Around the Sun', EARTH_KM_PER_SECOND),
+        miles('Around the Milky Way', SUN_KM_PER_SECOND),
+        miles('Past the Big Bang’s glow', GLOW_KM_PER_SECOND),
+        miles('Through spacetime', LIGHT_KM_PER_SECOND),
+        byBirthday('Younger than if standing still', (age) =>
+          writeSpan(secondsYounger(GLOW_KM_PER_SECOND, age)),
+        ),
+      ],
+      changes: [],
+      note: `How far ${life.name} has gone by his birthday that year, sitting still. These do not add up to one total: each is the same trip, measured against something different. Earth’s spin is for a life spent around Chicago. The Big Bang’s glow fills all of space, so it is the nearest thing to a fixed background. Spacetime counts time as distance, one light-year for each year lived; that is a popular way to picture relativity, and some physicists dislike it. Moving clocks run slow, which is where the last row comes from; it leaves out gravity.`,
+      sources: [
+        {
+          name: 'NASA, Earth',
+          url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html',
+        },
+        {
+          name: 'NASA, Milky Way',
+          url: 'https://science.nasa.gov/solar-system/solar-system-facts',
+        },
+        { name: 'Planck, on the glow', url: 'https://arxiv.org/abs/1303.5087' },
+        {
+          name: 'Wikipedia, on spacetime',
+          url: 'https://en.wikipedia.org/wiki/Four-velocity',
         },
       ],
     },

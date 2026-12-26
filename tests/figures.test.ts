@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseChanges } from '../src/core/facts.ts';
+import { columnsFor, parseChanges } from '../src/core/facts.ts';
 import { latest, money, parseSeries, parseSteps, priceOn } from '../src/core/figures.ts';
 import { life } from '../src/data/life.ts';
 import { loadFigures } from '../src/data/load.ts';
@@ -68,6 +68,32 @@ describe('the facts panel', () => {
     expect(fact('justice', 'In prison', 1968)).toBeNull();
     expect(fact('justice', 'SWAT', 2026)).toEqual({ text: '50,000', from: 2005 });
     expect(fact('justice', 'People in private', 2022)).toEqual({ text: '90,873' });
+  });
+  it('never shows the same year in two columns', () => {
+    const labels = (id: string, year: number) => {
+      const topic = topics.find((item) => item.id === id);
+      if (!topic) throw new Error(id);
+      return columnsFor(topic, year).map(({ label, reading }) => (reading ? `[${label}]` : label));
+    };
+    expect(labels('health', 1968)).toEqual(['[1968]', 'Latest']);
+    expect(labels('health', 1985)).toEqual(['1968', '[1985]', 'Latest']);
+    expect(labels('health', 2026)).toEqual(['1968', '[Latest]']);
+    expect(labels('distance', 1985)).toEqual(['[1985]', 'Latest']);
+    expect(labels('distance', 2026)).toEqual(['[Latest]']);
+  });
+  it('starts every distance at zero and adds up to 58 years', () => {
+    expect(fact('distance', 'Around the Sun', 1968)?.text).toBe('0');
+    const last = topics
+      .find(({ id }) => id === 'distance')
+      ?.measures.map(({ values }) => values.at(-1)?.text);
+    expect(last).toEqual([
+      '390 million',
+      '34 billion',
+      '260 billion',
+      '420 billion',
+      '340 trillion',
+      '23 minutes',
+    ]);
   });
   it('turns energy into gallons', () => {
     expect(fact('resources', 'Energy per person, as', 1979)?.text).toBe('2,920');

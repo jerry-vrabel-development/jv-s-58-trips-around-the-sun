@@ -24,10 +24,33 @@ export interface Topic {
   id: string;
   label: string;
   firstYear: number;
+  /** Everything starts at zero in the first year, so there is no point comparing with it. */
+  fromZero?: boolean;
   measures: Measure[];
   changes: Change[];
   note: string;
   sources: { name: string; url: string }[];
+}
+
+export interface Column {
+  label: string;
+  /** Which of a measure's values to show. */
+  index: number;
+  /** The year being read, which stands out. */
+  reading: boolean;
+}
+
+/** The first year, the year being read and the latest, without showing the same year twice. */
+export function columnsFor(topic: Topic, year: number): Column[] {
+  const last = (topic.measures[0]?.values.length ?? 1) - 1;
+  const index = year - topic.firstYear;
+  const columns: Column[] = [];
+  if (!topic.fromZero && index !== 0) {
+    columns.push({ label: String(topic.firstYear), index: 0, reading: false });
+  }
+  if (index !== last) columns.push({ label: String(year), index, reading: true });
+  columns.push({ label: 'Latest', index: last, reading: index === last });
+  return columns;
 }
 
 export function parseChanges(csv: string, file: string): Change[] {
