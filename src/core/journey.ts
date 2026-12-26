@@ -8,6 +8,13 @@ import { pointAt, type Point, type Position } from './spiral.ts';
 
 /** NASA: 828,000 km an hour around the center of the galaxy. */
 export const SUN_KM_PER_SECOND = 230;
+/** Earth around the Sun, on average (NASA). */
+export const EARTH_KM_PER_SECOND = 29.78;
+/** The solar system against the glow left over from the Big Bang (Planck). */
+export const GLOW_KM_PER_SECOND = 369;
+/** The ground turning around Earth's axis, at the latitude of Chicago (465.1 m/s at the equator). */
+export const SPIN_KM_PER_SECOND = 0.4651 * Math.cos((41.9 * Math.PI) / 180);
+export const LIGHT_KM_PER_SECOND = 299_792.458;
 const SECONDS_PER_YEAR = 365.2425 * 86_400;
 const KM_PER_AU = 149_597_870.7;
 const KM_PER_MILE = 1.609344;
@@ -104,15 +111,36 @@ export function lead({ start, perCentury }: Planet, yearsSince2000: number): num
   return (((degrees / 360) % 1) + 1) % 1;
 }
 
-export function carriedMiles(lived: number): number {
-  return (lived * SECONDS_PER_YEAR * SUN_KM_PER_SECOND) / KM_PER_MILE;
+export function milesAt(kmPerSecond: number, years: number): number {
+  return (years * SECONDS_PER_YEAR * kmPerSecond) / KM_PER_MILE;
 }
 
-/** "about 310 million miles", to two figures, since the speed is only known that well. */
+export function carriedMiles(lived: number): number {
+  return milesAt(SUN_KM_PER_SECOND, lived);
+}
+
+/** "310 million", to two figures, since the Sun's speed is only known that well. */
+export function writeLarge(value: number): string {
+  if (value === 0) return '0';
+  const [size, word] =
+    value >= 999.5e9 ? [1e12, 'trillion'] : value >= 999.5e6 ? [1e9, 'billion'] : [1e6, 'million'];
+  return `${Number((value / size).toPrecision(2)).toLocaleString('en-US')} ${word}`;
+}
+
 export function writeMiles(miles: number): string {
-  const [size, word] = miles >= 999.5e6 ? [1e9, 'billion'] : [1e6, 'million'];
-  const value = Number((miles / size).toPrecision(2));
-  return `about ${value.toLocaleString('en-US')} ${word} miles`;
+  return `about ${writeLarge(miles)} miles`;
+}
+
+/** How far a clock moving at this speed falls behind one standing still. */
+export function secondsYounger(kmPerSecond: number, years: number): number {
+  const share = kmPerSecond / LIGHT_KM_PER_SECOND;
+  return years * SECONDS_PER_YEAR * (1 - Math.sqrt(1 - share ** 2));
+}
+
+export function writeSpan(seconds: number): string {
+  const [count, unit] = seconds < 59.5 ? [seconds, 'second'] : [seconds / 60, 'minute'];
+  const value = Math.round(count);
+  return `${String(value)} ${unit}${value === 1 ? '' : 's'}`;
 }
 
 /** How many times the forward distance is squashed, compared with the size of the orbit. */
