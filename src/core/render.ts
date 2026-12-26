@@ -1,4 +1,5 @@
-import { formatDate, formatWhen, isoDate, yearsLived } from './dates.ts';
+import { dayNumber, formatDate, formatWhen, isoDate, yearsLived } from './dates.ts';
+import { carriedMiles, PLANETS, squash, writeMiles } from './journey.ts';
 import { on, pointAt, SIZE, spiralPath } from './spiral.ts';
 import { distanceAt, type VoyagerPoint } from './voyager.ts';
 import { THREADS, type Life, type Moment, type Thread } from './timeline.ts';
@@ -76,11 +77,13 @@ function renderMoment(moment: Moment, voyager: readonly VoyagerPoint[]): string 
     au === null
       ? ''
       : `<p class="probe">Voyager 1: about ${String(Math.round(au))} AU from the Sun</p>`;
+  const carried =
+    lived > 0 ? `<p class="carried">Carried ${writeMiles(carriedMiles(lived))} by the Sun</p>` : '';
   return `<li class="row${birthday ? ' birthday' : ''}" data-threads="${threads.join(' ')}" data-lived="${lived.toFixed(4)}"${au === null ? '' : ` data-au="${au.toFixed(1)}"`}>
 <p class="age">${about ? `<small>${about}</small>` : ''}<b>${age.value}</b>${age.unit ? ` <span>${age.unit}</span>` : ''}</p>
 <div class="body"><p class="when">${time}</p>
 <p class="what">${escapeHtml(event)}</p>
-<p class="threads">${threads.map((thread) => `<span>${icon(thread)}${thread}</span>`).join(' ')}</p>${star}${probe}${renderSource(moment)}</div>
+<p class="threads">${threads.map((thread) => `<span>${icon(thread)}${thread}</span>`).join(' ')}</p>${star}${probe}${carried}${renderSource(moment)}</div>
 </li>`;
 }
 
@@ -88,7 +91,10 @@ export function renderList(moments: readonly Moment[], voyager: readonly Voyager
   return moments.map((moment) => renderMoment(moment, voyager)).join('\n');
 }
 
-export function renderSpiral(moments: readonly Moment[], total: number): string {
+export function renderSpiral(moments: readonly Moment[], life: Life): string {
+  const total = totalYears(life);
+  // Years from the start of 2000 back to birth, for placing the planets.
+  const since2000 = Number(((dayNumber(life.birth) - 10_957) / 365.25).toFixed(3));
   const path = spiralPath(total);
   const marks = moments.map(({ lived, birthday }) => {
     const { x, y } = pointAt(on(lived), total);
@@ -97,11 +103,18 @@ export function renderSpiral(moments: readonly Moment[], total: number): string 
       ? `<path class="mark-star" d="${starPath(7.5, 3.6)}" transform="translate(${at})"/>`
       : `<circle class="mark" r="2.5" transform="translate(${at})"/>`;
   });
-  return `<svg class="spiral" viewBox="0 0 ${String(SIZE)} ${String(SIZE)}" aria-hidden="true" data-total="${String(total)}">
+  return `<svg class="spiral" viewBox="0 0 ${String(SIZE)} ${String(SIZE)}" aria-hidden="true" data-total="${String(total)}" data-from="${String(since2000)}">
 <path class="orbit" pathLength="1" d="${path}"/>
 <path class="trail" pathLength="1" d="${path}"/>
 ${marks.join('')}
-<g class="earth"><circle r="8"/><circle r="4"/></g>
+<g class="space" display="none">
+<path class="axis"/>
+${PLANETS.map(({ name }) => `<path class="ring" data-planet="${name}"/>`).join('')}
+<circle class="sun" r="7"/>
+${PLANETS.map(({ name }) => `<circle class="planet" r="3.2" data-planet="${name}"/>`).join('')}
+<text class="sun-label" y="5">Sun</text>
+</g>
+<g class="earth"><circle r="8"/><circle r="4"/><text y="5" display="none">Earth</text></g>
 </svg>`;
 }
 
@@ -155,7 +168,8 @@ export function renderPage(
     from: formatDate(life.birth),
     until: formatDate(life.until),
     count: String(moments.length),
-    spiral: renderSpiral(moments, total),
+    spiral: renderSpiral(moments, life),
+    squash: String(Math.round(squash(total) / 100) * 100),
     filters: renderFilters(moments),
     topics: renderTopics(topics),
     facts: renderFacts(topics),

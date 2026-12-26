@@ -22,6 +22,16 @@ Edit `src/data/moments.csv` and add a line. Order does not matter.
 World events are in `src/data/world.csv`. For the next birthday, change `until` in
 `src/data/life.ts`, the "Today" line in `moments.csv`, and the last line of `voyager.csv`.
 
+## Let the Sun move
+
+This switch pulls the flat spiral into a corkscrew, because the Sun is moving too. The math is in
+`src/core/journey.ts`.
+
+- True to life: the 60 degree tilt, which months Earth is ahead of the Sun, and roughly where
+  Mercury, Venus and Mars were.
+- Not to scale: the forward distance, which is squashed about 400 times. The page says so.
+- Speed is measured against the center of the Milky Way: about 230 km (143 miles) a second.
+
 ## Facts that are not events
 
 The "Meanwhile in" panel follows the year you are reading. It compares the year of birth, that year
