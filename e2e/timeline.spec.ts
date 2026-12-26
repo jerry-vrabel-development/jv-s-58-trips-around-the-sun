@@ -176,7 +176,8 @@ test('letting the Sun move keeps your place in the list', async ({ page }) => {
   await row.evaluate((el) => {
     el.scrollIntoView({ block: 'center' });
   });
-  await expect.poll(() => page.locator('.row.here').count()).toBe(1);
+  // The first row starts out marked, so wait for the page to catch up with the scroll.
+  await expect(page.locator('.row').first()).not.toHaveClass(/here/);
   const reading = await page.locator('.row.here .what').textContent();
   await page.getByLabel('Let the Sun move').check();
   await page.waitForTimeout(300);
