@@ -1,0 +1,8 @@
+# Jerry's own moments. Add one line per moment, in any order; the app sorts them.
+# date: 1985-06-14, or 1985-06, or 1985, or a range like 1985-06-14/1985-06-16
+# thread: You (two threads are fine: You/Chicago)
+# event: put it in "double quotes" if it has a comma
+# source: optional web address for a link; leave it off if there is none
+date,thread,event,source
+1968-12-26,You,Jerry arrives in Waukegan; Apollo 8 heads home
+2026-12-26,You,Today
