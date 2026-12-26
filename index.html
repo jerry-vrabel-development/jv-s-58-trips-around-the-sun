@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>jv’s <!--trips--> trips around the sun</title>
+    <meta
+      name="description"
+      content="What the world was up to while <!--name--> was in it: <!--count--> moments, one lap per year."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/client/style.css" />
+    <script type="module" src="./src/client/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#timeline">Skip to the timeline</a>
+    <header class="sky">
+      <h1>
+        jv’s
+        <!--trips-->
+        trips around the sun
+      </h1>
+      <p class="intro">
+        What the world was up to while
+        <!--name-->
+        was in it, from
+        <!--from-->
+        to
+        <!--until-->. Each lap of the spiral is one year, so every birthday lands at the top.
+      </p>
+      <div class="dial">
+        <!--spiral-->
+        <p class="center" aria-hidden="true">
+          <b data-now="age"><!--trips--></b><span data-now="unit">years old</span>
+        </p>
+      </div>
+      <section class="facts" aria-labelledby="facts-title" hidden>
+        <h2 id="facts-title">
+          <button type="button" id="facts-toggle" aria-expanded="true" aria-controls="facts-body">
+            Meanwhile in <span id="facts-year"></span>
+          </button>
+        </h2>
+        <div id="facts-body">
+          <fieldset>
+            <legend class="hidden">Facts about</legend>
+            <!--topics-->
+          </fieldset>
+          <table>
+            <caption class="hidden" id="facts-caption"></caption>
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col" id="facts-then"></th>
+                <th scope="col" id="facts-now"></th>
+                <th scope="col">Latest</th>
+              </tr>
+            </thead>
+            <tbody id="facts-rows"></tbody>
+          </table>
+          <p id="facts-change"></p>
+          <details>
+            <summary>About these numbers</summary>
+            <p id="facts-note"></p>
+            <p id="facts-sources"></p>
+          </details>
+        </div>
+      </section>
+    </header>
+    <main id="timeline" tabindex="-1">
+      <p class="nowbar" aria-hidden="true">
+        <b data-now="full"></b><span data-now="year"></span><i></i>
+      </p>
+      <form class="controls" hidden>
+        <fieldset>
+          <legend>Show one thread</legend>
+          <!--filters-->
+        </fieldset>
+        <fieldset>
+          <legend>Extras</legend>
+          <label><input type="checkbox" id="motion" />Motion</label>
+          <label><input type="checkbox" id="voyager" />Voyager 1’s distance</label>
+        </fieldset>
+        <p role="status" id="status"></p>
+      </form>
+      <h2 class="hidden">Timeline</h2>
+      <div class="lane">
+        <svg class="flight" aria-hidden="true" hidden><path /></svg>
+        <ol class="list" role="list">
+          <!--list-->
+        </ol>
+      </div>
+    </main>
+    <!--facts-->
+  </body>
+</html>

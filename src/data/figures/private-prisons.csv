@@ -1,0 +1,7 @@
+# People in private prisons, state and federal, year end. Immigration detention is not included.
+# Sentencing Project, from Bureau of Justice Statistics data. 2019 is quoted by Criminon.
+# Left out: the 2000 total, because the page's table and its "up 5%" do not agree.
+year,value
+2019,115428
+2021,96370
+2022,90873
