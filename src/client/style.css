@@ -483,8 +483,7 @@ legend {
   text-align: left;
   font-weight: 400;
 }
-.facts td:nth-child(3),
-.facts th:nth-child(3) {
+.facts .reading {
   font-weight: 750;
 }
 .facts td {
@@ -608,7 +607,7 @@ legend {
   .nowbar i {
     transition: transform 0.35s ease-out;
   }
-  #facts-rows.fresh td:nth-child(3) {
+  #facts-rows.fresh .reading {
     animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .birthday.in .star svg {

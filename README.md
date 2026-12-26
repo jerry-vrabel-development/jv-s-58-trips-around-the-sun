@@ -35,11 +35,13 @@ This switch pulls the flat spiral into a corkscrew, because the Sun is moving to
 ## Facts that are not events
 
 The "Meanwhile in" panel follows the year you are reading. It compares the year of birth, that year
-and the latest figure for healthcare, resources, police and prisons, or prices.
+and the latest figure for healthcare, resources, police and prisons, prices, or
+distance travelled.
 
 - The numbers are in `src/data/figures`, one file each, with the source at the top of the file.
 - `src/data/topics.ts` decides the wording and the sources shown in the panel.
 - A gap is never filled with a guess. The panel shows the newest known figure and its year.
+- Distance is worked out from speeds in `src/core/journey.ts`, for the birthday in each year.
 - US hospital counts from 2017 on follow new rules, so they carry a star.
 
 ## Run it

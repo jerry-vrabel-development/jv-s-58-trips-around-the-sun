@@ -5,10 +5,14 @@ import {
   carriedMiles,
   helixAt,
   lead,
+  milesAt,
   PLANETS,
+  secondsYounger,
   squash,
   sunAt,
+  writeLarge,
   writeMiles,
+  writeSpan,
 } from '../src/core/journey.ts';
 import { on, pointAt } from '../src/core/spiral.ts';
 
@@ -71,6 +75,33 @@ describe('distance', () => {
     expect(writeMiles(carriedMiles(58))).toBe('about 260 billion miles');
     expect(writeMiles(carriedMiles(25 / 365))).toBe('about 310 million miles');
     expect(writeMiles(999.6e6)).toBe('about 1 billion miles');
+  });
+  it('counts 58 laps of the Sun as 58 times around the orbit', () => {
+    // A second route to the same answer: the length of the orbit, from its radius.
+    const lap = (2 * Math.PI * 149.598e6) / 1.609344;
+    expect(milesAt(29.78, 58) / (58 * lap)).toBeCloseTo(1, 2);
+  });
+  it('makes a year at light speed one light-year', () => {
+    expect(milesAt(299_792.458, 1) / 5.8786e12).toBeCloseTo(1, 3);
+  });
+  it('writes numbers of every size', () => {
+    expect([0, 6.77e6, 33.9e9, 999.6e9, 341e12].map(writeLarge)).toEqual([
+      '0',
+      '6.8 million',
+      '34 billion',
+      '1 trillion',
+      '340 trillion',
+    ]);
+  });
+  it('slows a moving clock by the textbook amount', () => {
+    expect(secondsYounger(299_792.458 * 0.6, 1) / (365.2425 * 86_400)).toBeCloseTo(0.2, 6);
+    expect(writeSpan(secondsYounger(369, 58))).toBe('23 minutes');
+    expect([0, 1, 24, 59.6].map(writeSpan)).toEqual([
+      '0 seconds',
+      '1 second',
+      '24 seconds',
+      '1 minute',
+    ]);
   });
   it('knows how much the drawing squashes it', () => {
     expect(squash(58)).toBeGreaterThan(350);

@@ -1,4 +1,4 @@
-import type { Topic } from '../core/facts.ts';
+import { columnsFor, type Topic } from '../core/facts.ts';
 import { blend, blendPath, helixAt, lead, PLANETS, sunAt } from '../core/journey.ts';
 import { glide, lengthShare, on, type Position } from '../core/spiral.ts';
 
@@ -280,20 +280,30 @@ function drawFacts(year: number): void {
   const chosen = facts.querySelector<HTMLInputElement>('[name=topic]:checked')?.value;
   const topic = topics.find(({ id }) => id === chosen);
   if (!topic) return;
-  const at = year - topic.firstYear;
+  const columns = columnsFor(topic, year);
   byId('facts-year').textContent = String(year);
-  byId('facts-then').textContent = String(topic.firstYear);
-  byId('facts-now').textContent = String(year);
   byId('facts-caption').textContent =
-    `${topic.label}: ${String(topic.firstYear)}, ${String(year)} and the latest figure`;
+    `${topic.label}: ${columns.map(({ label }) => label).join(', ')}`;
+  byId('facts-columns').replaceChildren(
+    document.createElement('td'),
+    ...columns.map(({ label, reading }) => {
+      const head = document.createElement('th');
+      head.scope = 'col';
+      head.textContent = label;
+      head.classList.toggle('reading', reading);
+      return head;
+    }),
+  );
   factsRows.replaceChildren(
     ...topic.measures.map(({ label, values }) => {
       const row = document.createElement('tr');
       const head = document.createElement('th');
       head.scope = 'row';
       head.textContent = label;
-      const cells = [values[0], values[at], values.at(-1)].map((value) => {
+      const cells = columns.map(({ index, reading }) => {
+        const value = values[index];
         const cell = document.createElement('td');
+        cell.classList.toggle('reading', reading);
         cell.textContent = value ? value.text : 'No figure';
         if (value?.from !== undefined) {
           const from = document.createElement('small');
@@ -306,7 +316,7 @@ function drawFacts(year: number): void {
       return row;
     }),
   );
-  // Restart the small slide on the middle column. It only runs when Motion is on.
+  // Restart the small slide on the year being read. It only runs when Motion is on.
   factsRows.classList.remove('fresh');
   factsRows.getBoundingClientRect();
   factsRows.classList.add('fresh');
